@@ -1,6 +1,6 @@
 {
   "generatedFrom": "guia.pdf",
-  "pageCount": 99,
+  "pageCount": 100,
   "printedOffset": 1,
   "firstPrintedFilePage": 2,
   "lastPrintedFilePage": 98,
@@ -81,13 +81,13 @@
         },
         {
           "title": "Horários e rotina escolar",
-          "filePage": 24,
-          "printedPage": 23
+          "filePage": 25,
+          "printedPage": 24
         },
         {
           "title": "Diretrizes e procedimentos",
-          "filePage": 25,
-          "printedPage": 24
+          "filePage": 26,
+          "printedPage": 25
         },
         {
           "title": "Convivência e medidas disciplinares",
@@ -295,7 +295,7 @@
       "title": "Nossa Equipe",
       "printedRef": 90,
       "filePage": 91,
-      "fileEnd": 99,
+      "fileEnd": 100,
       "printedPage": 90,
       "subsections": [
         {

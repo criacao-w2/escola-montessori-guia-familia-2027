@@ -1,4 +1,4 @@
-import { BOOK_SPEC, PDF_URL, pickQuality } from "../config/book.config";
+import { BOOK_SPEC, COVER_OPTIONS, PDF_URL, pickQuality } from "../config/book.config";
 import manifest from "../data/book-manifest.json";
 import { PdfSource } from "./pdf/pdfSource";
 import { TextureManager } from "./textures/TextureManager";
@@ -28,8 +28,26 @@ export function initBook() {
       );
     }
     const manager = new TextureManager(pdf, pickQuality(), regionFor);
+    const covers = new Map();
+    async function selectCover(id) {
+      const option = COVER_OPTIONS.find((cover) => cover.id === id);
+      if (!option) throw new Error("Capa desconhecida");
+      let source = pdf;
+      if (option.url) {
+        if (!covers.has(id)) {
+          const alternative = await new PdfSource(option.url).open();
+          if (alternative.pageCount !== 1) {
+            alternative.destroy();
+            throw new Error("A proposta de capa precisa ter uma página.");
+          }
+          covers.set(id, alternative);
+        }
+        source = covers.get(id);
+      }
+      manager.setCoverSource(source);
+    }
     if (typeof window !== "undefined") window.__livro = { model, manager };
-    return { model, manager, pdf };
+    return { model, manager, pdf, selectCover };
   })();
   return runtime;
 }

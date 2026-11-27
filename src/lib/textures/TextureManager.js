@@ -27,6 +27,8 @@ export class TextureManager {
    */
   constructor(pdf, quality, regionFor = () => ({})) {
     this.pdf = pdf;
+    this.coverSource = pdf;
+    this.coverRevision = 0;
     this.quality = quality;
     this.regionFor = regionFor;
     this.pageCount = pdf.pageCount;
@@ -48,6 +50,15 @@ export class TextureManager {
 
   setMaxAnisotropy(v) {
     this.maxAnisotropy = Math.min(v, this.quality.maxAnisotropy);
+  }
+
+  setCoverSource(source) {
+    if (this.coverSource === source) return;
+    this.coverSource = source;
+    this.coverRevision++;
+    this.entries.get(1).tier = "none";
+    this.running.get("1")?.abort.abort();
+    this.pump();
   }
 
   on(fn) {
@@ -143,19 +154,21 @@ export class TextureManager {
 
   async start(n, e, tier) {
     const abort = new AbortController();
+    const revision = this.coverRevision;
+    const source = n === 1 ? this.coverSource : this.pdf;
     this.running.set(`${n}`, { abort });
     e.loading = tier;
     try {
-      const canvas = await this.pdf.renderPage(n, {
+      const canvas = await source.renderPage(n, {
         width: this.quality[tier],
         extraMm: this.regionFor(n, tier),
         signal: abort.signal,
       });
       this.stats.rendered++;
-      if (!canvas || this.disposed) return;
+      if (!canvas || this.disposed || (n === 1 && revision !== this.coverRevision)) return;
       // ainda é útil?
       if (RANK[e.desired] < RANK[tier] && RANK[e.tier] >= RANK[e.desired]) return;
-      this.readyQueue.push({ n, tier, canvas });
+      this.readyQueue.push({ n, tier, canvas, revision });
     } catch (err) {
       console.warn(`[livro] falha ao renderizar a página ${n}`, err);
       this.emit({ type: "error", page: n, error: err });
@@ -191,7 +204,7 @@ export class TextureManager {
       this.readyQueue.sort((a, b) => this.priorityOf(this.entries.get(a.n), a.tier) - this.priorityOf(this.entries.get(b.n), b.tier));
       const item = this.readyQueue.shift();
       const e = this.entries.get(item.n);
-      if (RANK[item.tier] <= RANK[e.tier]) {
+      if ((item.n === 1 && item.revision !== this.coverRevision) || RANK[item.tier] <= RANK[e.tier]) {
         item.canvas.width = item.canvas.height = 1;
         continue;
       }

@@ -6,7 +6,8 @@ try {
   const { default: manifest } = await server.ssrLoadModule("/src/data/book-manifest.json");
   const book = await server.ssrLoadModule("/src/lib/bookModel.js");
   const originalCount = manifest.pageCount;
-  for (const count of [originalCount, 86, 100]) {
+  assert.equal(originalCount, 100);
+  for (const count of [originalCount, 86, 99]) {
     manifest.pageCount = count;
     const model = book.buildBookModel();
     const pages = model.leaves.flatMap((leaf) => [leaf.frontPage, leaf.backPage]).filter((p) => p != null);
@@ -23,7 +24,7 @@ try {
   assert.equal(manifest.chapters.length, 12);
   assert.deepEqual(manifest.chapters.map((c) => c.filePage), [6, 12, 17, 37, 40, 52, 55, 61, 64, 81, 85, 91]);
   assert.deepEqual(manifest.summary, { filePage: 4, lastFilePage: 5 });
-  console.log("OK: PDF com 99 páginas, 12 capítulos, contracapa e compatibilidade com paginação par.");
+  console.log("OK: PDF com 100 páginas, 12 capítulos, contracapa e compatibilidade com paginação ímpar.");
 } finally {
   await server.close();
 }

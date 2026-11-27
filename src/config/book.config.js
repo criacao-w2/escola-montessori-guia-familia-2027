@@ -5,6 +5,11 @@
 export const MM = 0.01;
 
 export const PDF_URL = `${import.meta.env.BASE_URL}book/guia.pdf`;
+export const COVER_OPTIONS = [
+  { id: "01", label: "Capa 01" },
+  { id: "02", label: "Capa 02", url: `${import.meta.env.BASE_URL}book/capa-02.pdf` },
+  { id: "03", label: "Capa 03", url: `${import.meta.env.BASE_URL}book/capa-03.pdf` },
+];
 
 export const BOOK_SPEC = {
   /** Formato fechado A5 (refilado). */

@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BRAND } from "../../config/brand";
+import { COVER_OPTIONS } from "../../config/book.config";
 import { isActiveNav, navItems, pageIndicatorLabel } from "../../lib/bookModel";
 import { useBookNavigation, useReadingMode } from "./useBookNavigation";
 import { SearchBox } from "./SearchBox";
@@ -36,6 +37,24 @@ export function BookUI({ book }) {
   const { reading, toggle } = useReadingMode();
   const listRef = useRef(null);
   const label = pageIndicatorLabel(page);
+  const [cover, setCover] = useState(COVER_OPTIONS[0].id);
+  const [loadingCover, setLoadingCover] = useState(false);
+  const [coverError, setCoverError] = useState(false);
+
+  async function changeCover(event) {
+    const id = event.target.value;
+    setLoadingCover(true);
+    setCoverError(false);
+    try {
+      await book.selectCover(id);
+      setCover(id);
+      goTo(0);
+    } catch {
+      setCoverError(true);
+    } finally {
+      setLoadingCover(false);
+    }
+  }
 
   useEffect(() => {
     const el = listRef.current?.querySelector("[aria-current='true']");
@@ -63,6 +82,18 @@ export function BookUI({ book }) {
           }}
         />
         <div className="flex items-center gap-1.5">
+          <div className="relative">
+            <select
+              aria-label="Escolher capa do guia"
+              value={cover}
+              onChange={changeCover}
+              disabled={!book || loadingCover}
+              className="ui-ghost pointer-events-auto h-9 rounded px-2 text-xs disabled:opacity-60"
+            >
+              {COVER_OPTIONS.map(({ id, label }) => <option key={id} value={id} className="bg-[#19172a] text-white">{label}</option>)}
+            </select>
+            {coverError && <span role="alert" className="absolute right-0 top-full mt-1 w-max rounded bg-[#19172a] px-2 py-1 text-xs text-white">Falha ao carregar a capa.</span>}
+          </div>
           <SearchBox pdf={book?.pdf} />
           <button
             type="button"
