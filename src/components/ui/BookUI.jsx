@@ -41,8 +41,12 @@ export function BookUI({ book }) {
   const [loadingCover, setLoadingCover] = useState(false);
   const [coverError, setCoverError] = useState(false);
 
-  async function changeCover(event) {
-    const id = event.target.value;
+  async function changeCover(id) {
+    if (!book || loadingCover) return;
+    if (id === cover) {
+      goTo(0);
+      return;
+    }
     setLoadingCover(true);
     setCoverError(false);
     try {
@@ -83,15 +87,26 @@ export function BookUI({ book }) {
         />
         <div className="flex items-center gap-1.5">
           <div className="relative">
-            <select
+            <div
+              role="group"
               aria-label="Escolher capa do guia"
-              value={cover}
-              onChange={changeCover}
-              disabled={!book || loadingCover}
-              className="ui-ghost pointer-events-auto h-9 rounded px-2 text-xs disabled:opacity-60"
+              aria-busy={loadingCover}
+              className="cover-switch pointer-events-auto"
             >
-              {COVER_OPTIONS.map(({ id, label }) => <option key={id} value={id} className="bg-[#19172a] text-white">{label}</option>)}
-            </select>
+              <span className="cover-switch-label" aria-hidden="true">Capa</span>
+              {COVER_OPTIONS.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-label={label}
+                  aria-pressed={id === cover}
+                  aria-disabled={!book || loadingCover}
+                  onClick={() => changeCover(id)}
+                >
+                  {id}
+                </button>
+              ))}
+            </div>
             {coverError && <span role="alert" className="absolute right-0 top-full mt-1 w-max rounded bg-[#19172a] px-2 py-1 text-xs text-white">Falha ao carregar a capa.</span>}
           </div>
           <SearchBox pdf={book?.pdf} />
