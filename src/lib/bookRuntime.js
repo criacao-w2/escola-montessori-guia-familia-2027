@@ -1,4 +1,4 @@
-import { BOOK_SPEC, COVER_OPTIONS, PDF_URL, pickQuality } from "../config/book.config";
+import { BOOK_SPEC, COVER_OPTIONS, DEFAULT_COVER_ID, PDF_URL, pickQuality } from "../config/book.config";
 import manifest from "../data/book-manifest.json";
 import { PdfSource } from "./pdf/pdfSource";
 import { TextureManager } from "./textures/TextureManager";
@@ -46,8 +46,15 @@ export function initBook() {
       }
       manager.setCoverSource(source);
     }
+    let initialCover = DEFAULT_COVER_ID;
+    try {
+      await selectCover(initialCover);
+    } catch (error) {
+      console.warn("[livro] falha ao abrir a capa inicial", error);
+      initialCover = COVER_OPTIONS[0].id;
+    }
     if (typeof window !== "undefined") window.__livro = { model, manager };
-    return { model, manager, pdf, selectCover };
+    return { model, manager, pdf, selectCover, initialCover };
   })();
   return runtime;
 }

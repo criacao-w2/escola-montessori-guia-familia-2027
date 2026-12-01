@@ -74,6 +74,10 @@ canvas { outline: none; touch-action: none; }
     outline: 2px solid var(--brand-accent);
     outline-offset: 1px;
   }
+  @media (max-width: 380px) {
+    .cover-switch-label { padding-inline: 5px 3px; }
+    .cover-switch button { min-width: 31px; }
+  }
   /* painéis (busca, ficha técnica) */
   .ui-panel {
     background: rgba(13, 15, 43, 0.9);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { BRAND } from "../../config/brand";
-import { COVER_OPTIONS } from "../../config/book.config";
+import { COVER_OPTIONS, DEFAULT_COVER_ID } from "../../config/book.config";
 import { isActiveNav, navItems, pageIndicatorLabel } from "../../lib/bookModel";
 import { useBookNavigation, useReadingMode } from "./useBookNavigation";
 import { SearchBox } from "./SearchBox";
@@ -37,7 +37,8 @@ export function BookUI({ book }) {
   const { reading, toggle } = useReadingMode();
   const listRef = useRef(null);
   const label = pageIndicatorLabel(page);
-  const [cover, setCover] = useState(COVER_OPTIONS[0].id);
+  const [selectedCover, setCover] = useState(null);
+  const cover = selectedCover ?? book?.initialCover ?? DEFAULT_COVER_ID;
   const [loadingCover, setLoadingCover] = useState(false);
   const [coverError, setCoverError] = useState(false);
 
@@ -68,11 +69,11 @@ export function BookUI({ book }) {
   return (
     <main className="pointer-events-none fixed inset-0 z-10 select-none">
       {/* topo */}
-      <div className="flex items-start justify-between px-5 pt-5 sm:px-8 sm:pt-7">
+      <div className="flex items-start justify-between px-3 pt-5 sm:px-8 sm:pt-7">
         <div
           role="img"
           aria-label={BRAND.logo.alt}
-          className="w-14 opacity-90 sm:w-16"
+          className="w-11 shrink-0 opacity-90 sm:w-16"
           style={{
             aspectRatio: "1200 / 950",
             backgroundColor: "#ffffff",
