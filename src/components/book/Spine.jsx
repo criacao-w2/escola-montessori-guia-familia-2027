@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { BoxGeometry, Float32BufferAttribute, MeshLambertMaterial } from "three";
+import { BoxGeometry, MeshLambertMaterial, SRGBColorSpace, TextureLoader } from "three";
 import { getPlaceholderTexture } from "./leafMaterials";
 
 /**
@@ -9,10 +9,11 @@ import { getPlaceholderTexture } from "./leafMaterials";
  * da capa e da contracapa (livro fechado: faixa reta na espessura do bloco;
  * aberto: faixa por baixo das duas pilhas).
  *
- * Cor: amostrada da própria textura da capa (faixa amarela do topo da página 1),
- * para ser exatamente o amarelo impresso — nada de cor aproximada.
+ * A Capa 04 usa a faixa da arte-fechada. As demais opções mantêm a cor
+ * amostrada da respectiva capa.
  */
 const COVER_YELLOW_UV = [0.5, 0.975];
+const SPINE_04_URL = `${import.meta.env.BASE_URL}book/lombada-04.png`;
 
 export function Spine({ model, controller, manager }) {
   const ref = useRef();
@@ -20,20 +21,45 @@ export function Spine({ model, controller, manager }) {
   const tc = model.coverThickness;
   const H = model.height + model.overhang * 2;
 
-  const { geometry, material } = useMemo(() => {
+  const { geometry, material, artworkUv, sampledUv } = useMemo(() => {
     const g = new BoxGeometry(1, H, tc);
-    // todos os vértices apontam para o mesmo ponto amarelo da capa
-    const uv = new Float32Array(g.attributes.uv.count * 2);
-    for (let i = 0; i < uv.length; i += 2) {
-      uv[i] = COVER_YELLOW_UV[0];
-      uv[i + 1] = COVER_YELLOW_UV[1];
+    const artworkUv = g.attributes.uv.array.slice();
+    const sampledUv = new Float32Array(artworkUv.length);
+    for (let i = 0; i < sampledUv.length; i += 2) {
+      sampledUv[i] = COVER_YELLOW_UV[0];
+      sampledUv[i + 1] = COVER_YELLOW_UV[1];
     }
-    g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+    g.attributes.uv.array.set(sampledUv);
     const m = new MeshLambertMaterial({ color: "#ffffff", map: getPlaceholderTexture(), toneMapped: false });
-    return { geometry: g, material: m };
+    return { geometry: g, material: m, artworkUv, sampledUv };
   }, [H, tc]);
 
-  useEffect(() => manager.subscribe(1, (tex) => (material.map = tex)), [manager, material]);
+  useEffect(() => {
+    let disposed = false;
+    let artwork;
+    let coverTexture = getPlaceholderTexture();
+    const applyTexture = () => {
+      const useArtwork = artwork && manager.coverSource.url.endsWith("/capa-04.pdf");
+      material.map = useArtwork ? artwork : coverTexture;
+      geometry.attributes.uv.array.set(useArtwork ? artworkUv : sampledUv);
+      geometry.attributes.uv.needsUpdate = true;
+    };
+    const texture = new TextureLoader().load(SPINE_04_URL, (loaded) => {
+      if (disposed) return;
+      loaded.colorSpace = SRGBColorSpace;
+      artwork = loaded;
+      applyTexture();
+    });
+    const unsubscribe = manager.subscribe(1, (loaded) => {
+      coverTexture = loaded;
+      applyTexture();
+    });
+    return () => {
+      disposed = true;
+      unsubscribe();
+      texture.dispose();
+    };
+  }, [manager, geometry, material, artworkUv, sampledUv]);
   useEffect(
     () => () => {
       geometry.dispose();

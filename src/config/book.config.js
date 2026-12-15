@@ -4,7 +4,7 @@
  */
 export const MM = 0.01;
 
-export const PDF_URL = `${import.meta.env.BASE_URL}book/guia.pdf`;
+export const PDF_URL = `${import.meta.env.BASE_URL}book/guia.pdf?v=revisao-dezembro`;
 export const DEFAULT_COVER_ID = "04";
 export const COVER_OPTIONS = [
   { id: "01", label: "Capa 01" },
@@ -22,8 +22,8 @@ export const BOOK_SPEC = {
    */
   pdfTrimInsetPt: 8.5,
 
-  /** Papel do miolo: couchê fosco 115 g/m². Espessura (caliper) CONFIGURÁVEL. */
-  paperCaliperMm: 0.11,
+  /** Espessura visual por folha, calibrada pela lombada de 10 mm do exemplar. */
+  paperCaliperMm: (10 - 2 * 0.3) / 48,
   /** Capa: couchê fosco 250 g/m² + laminação BOPP fosca. Espessura CONFIGURÁVEL. */
   coverCaliperMm: 0.3,
   /** Pequeno avanço da capa sobre o miolo (usa a sangria do PDF). Máx. 3 mm. */
