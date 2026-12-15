@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { BoxGeometry, MeshLambertMaterial, SRGBColorSpace, TextureLoader } from "three";
 import { getPlaceholderTexture } from "./leafMaterials";
 
@@ -19,10 +19,13 @@ export function Spine({ model, controller, manager }) {
   const ref = useRef();
   const N = model.leafCount;
   const tc = model.coverThickness;
+  // Dá folga à face externa sobre as arestas das folhas no eixo da encadernação.
+  const depth = tc + model.spineWidth;
   const H = model.height + model.overhang * 2;
+  const gl = useThree((state) => state.gl);
 
   const { geometry, material, artworkUv, sampledUv } = useMemo(() => {
-    const g = new BoxGeometry(1, H, tc);
+    const g = new BoxGeometry(1, H, depth);
     const artworkUv = g.attributes.uv.array.slice();
     const sampledUv = new Float32Array(artworkUv.length);
     for (let i = 0; i < sampledUv.length; i += 2) {
@@ -32,7 +35,7 @@ export function Spine({ model, controller, manager }) {
     g.attributes.uv.array.set(sampledUv);
     const m = new MeshLambertMaterial({ color: "#ffffff", map: getPlaceholderTexture(), toneMapped: false });
     return { geometry: g, material: m, artworkUv, sampledUv };
-  }, [H, tc]);
+  }, [H, depth]);
 
   useEffect(() => {
     let disposed = false;
@@ -47,6 +50,7 @@ export function Spine({ model, controller, manager }) {
     const texture = new TextureLoader().load(SPINE_04_URL, (loaded) => {
       if (disposed) return;
       loaded.colorSpace = SRGBColorSpace;
+      loaded.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
       artwork = loaded;
       applyTexture();
     });
@@ -59,7 +63,7 @@ export function Spine({ model, controller, manager }) {
       unsubscribe();
       texture.dispose();
     };
-  }, [manager, geometry, material, artworkUv, sampledUv]);
+  }, [manager, gl, geometry, material, artworkUv, sampledUv]);
   useEffect(
     () => () => {
       geometry.dispose();
@@ -87,7 +91,7 @@ export function Spine({ model, controller, manager }) {
       nx = -nx;
       nz = -nz;
     }
-    mesh.position.set((a.x + b.x) / 2 + (nx * tc) / 2, 0, (a.z + b.z) / 2 + (nz * tc) / 2);
+    mesh.position.set((a.x + b.x) / 2 + (nx * depth) / 2, 0, (a.z + b.z) / 2 + (nz * depth) / 2);
     mesh.rotation.set(0, theta, 0);
     mesh.scale.x = Math.max(len + tc, tc);
   });
