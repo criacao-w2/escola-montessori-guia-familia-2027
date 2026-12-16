@@ -75,7 +75,7 @@ export function Scene({ model, manager, onReady }) {
       shadows={{ type: PCFSoftShadowMap }}
       dpr={[1, 2]}
       camera={{ position: [-0.5, 1, typeof window !== "undefined" && window.innerWidth > 800 ? 4 : 9], fov: 45, near: 0.1, far: 40 }}
-      gl={{ antialias: true, alpha: true, logarithmicDepthBuffer: true, toneMapping: NoToneMapping, powerPreference: "high-performance" }}
+      gl={{ antialias: true, alpha: true, toneMapping: NoToneMapping, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         manager.setMaxAnisotropy(gl.capabilities.getMaxAnisotropy());
         gl.domElement.addEventListener("webglcontextrestored", () => manager.reset());
