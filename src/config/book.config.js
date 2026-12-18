@@ -4,7 +4,7 @@
  */
 export const MM = 0.01;
 
-export const PDF_URL = `${import.meta.env.BASE_URL}book/guia.pdf?v=3a2d9f020632`;
+export const PDF_URL = `${import.meta.env.BASE_URL}book/guia.pdf?v=026cd17ef16a`;
 export const DEFAULT_COVER_ID = "04";
 export const COVER_OPTIONS = [
   { id: "01", label: "Capa 01" },
